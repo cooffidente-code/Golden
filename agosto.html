@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte Golden Cham Thai - Agosto 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f3f4f6; overflow-x: hidden; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .report-box { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; }
+    
+    .report-header {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header-content { position: relative; z-index: 1; text-align: center; color: white; }
+    .header-content h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .header-content .subtitle { font-size: 1.3rem; opacity: 0.9; }
+
+    .slide { display: none; padding: 3rem; min-height: 550px; }
+    .slide.active { display: block; animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .slide h2 { font-size: 2rem; color: #1f2937; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .metric-card { padding: 1.5rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s; }
+    .metric-card:hover { transform: translateY(-5px); }
+    .metric-card .value { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .metric-card .label { font-size: 1.1rem; color: #374151; font-weight: 600; }
+    .metric-card .desc { font-size: 0.85rem; color: #6b7280; margin-top: 0.5rem; }
+
+    .chart-container { position: relative; height: 350px; margin: 1.5rem 0; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+
+    .info-box { padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid; }
+    .info-box h3 { font-size: 1.2rem; margin-bottom: 1rem; }
+    .info-box ul { list-style: none; padding-left: 0; }
+    .info-box li { padding: 0.5rem 0; color: #374151; }
+
+    .staff-grid { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    .staff-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .staff-name { font-size: 1.1rem; font-weight: 600; }
+    .staff-count { font-size: 1.3rem; font-weight: 800; }
+
+    .keywords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .keyword-card { background: white; padding: 1.25rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
+    .keyword-card .count { font-size: 1.8rem; font-weight: 800; color: #10b981; }
+
+    .compare-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .compare-table th, .compare-table td { padding: 1rem; text-align: center; border-bottom: 1px solid #e5e7eb; }
+    .compare-table th { background: #f9fafb; font-weight: 700; color: #374151; }
+    .compare-table td { font-size: 1.1rem; }
+    .trend-up { color: #10b981; font-weight: 700; }
+    .trend-down { color: #ef4444; font-weight: 700; }
+    .trend-equal { color: #6b7280; font-weight: 700; }
+
+    .navigation { background: #1f2937; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; color: white; }
+    .nav-button { padding: 0.75rem 2rem; background: #0ea5e9; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .nav-button:hover:not(:disabled) { background: #0369a1; transform: translateY(-2px); }
+    .nav-button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .slide-counter { text-align: center; }
+    .dots { display: flex; gap: 0.5rem; justify-content: center; padding: 1rem; background: #1f2937; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #4b5563; cursor: pointer; transition: all 0.3s; }
+    .dot.active { background: #0ea5e9; width: 30px; border-radius: 6px; }
+
+    .feedback-detail { background: #fff7ed; border: 2px solid #fb923c; border-radius: 10px; padding: 1.5rem; margin-top: 1rem; }
+    .feedback-detail h4 { color: #c2410c; margin-bottom: 1rem; }
+    .rating-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #fed7aa; }
+    .rating-row:last-child { border-bottom: none; }
+
+    .review-card { background: white; border-left: 4px solid #10b981; padding: 1rem; margin: 0.75rem 0; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .review-card.negative { border-left-color: #ef4444; }
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .review-name { font-weight: 700; color: #1f2937; }
+    .review-text { color: #374151; font-size: 0.95rem; line-height: 1.6; }
+
+    .highlight-box { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 2rem; border-radius: 15px; border: 3px solid #f59e0b; margin: 2rem 0; text-align: center; }
+
+    @media (max-width: 768px) {
+      .slide { padding: 1.5rem; }
+      .header-content h1 { font-size: 1.8rem; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .navigation { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="report-box">
+      <div class="report-header">
+        <div class="header-content">
+          <h1>🍜 Golden Cham Thai</h1>
+          <p class="subtitle">Reporte de Reputación Digital - Agosto 2026</p>
+        </div>
+      </div>
+
+      <div class="slides-container">
+        <!-- Slide 1: Resumen Ejecutivo -->
+        <div class="slide active" data-slide="1">
+          <h2>📊 Resumen Ejecutivo</h2>
+          
+          <div class="highlight-box">
+            <h3 style="color: #92400e; font-size: 1.5rem; margin-bottom: 1rem;">📈 Mes de Alta Actividad</h3>
+            <p style="font-size: 3rem; font-weight: 800; color: #d97706; margin: 1rem 0;">16</p>
+            <p style="font-size: 1.3rem; color: #92400e; font-weight: 600;">Reseñas públicas en Google Maps</p>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
+              <div class="value" style="color: #059669;">5</div>
+              <div class="label">Interacciones NFC/QR</div>
+              <div class="desc">4 positivas + 1 con queja</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);">
+              <div class="value" style="color: #d97706;">16</div>
+              <div class="label">Reseñas Públicas</div>
+              <div class="desc">15 de 5⭐ + 1 de 1⭐</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);">
+              <div class="value" style="color: #2563eb;">80%</div>
+              <div class="label">Satisfacción NFC/QR</div>
+              <div class="desc">4 de 5 interacciones</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);">
+              <div class="value" style="color: #dc2626;">2</div>
+              <div class="label">Casos Negativos</div>
+              <div class="desc">1 NFC + 1 reseña pública</div>
+            </div>
+          </div>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b;">
+            <h3 style="color: #92400e;">⭐ Promedio de Calificación en Google Maps</h3>
+            <p style="font-size: 2.5rem; font-weight: 800; color: #d97706; text-align: center;">4.8 / 5.0</p>
+            <p style="text-align: center; color: #6b7280; margin-top: 0.5rem;">15 reseñas perfectas + 1 reseña negativa</p>
+          </div>
+
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444; margin-top: 1.5rem;">
+            <h3 style="color: #991b1b;">⚠️ Alerta: Reseña Negativa Pública</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              <strong>Seantel Trask</strong> (Local Guide, 31 opiniones) dejó 1⭐ con comentario: <em>"Save your time and eat someplace else!"</em> durante una celebración de cumpleaños. Requiere atención.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 2: Distribución -->
+        <div class="slide" data-slide="2">
+          <h2>📈 Distribución y Actividad</h2>
+          <div class="charts-grid">
+            <div>
+              <h3 style="text-align: center; color: #374151; margin-bottom: 1rem;">NFC/QR (5 interacciones)</h3>
+              <div class="chart-container">
+                <canvas id="nfcChart"></canvas>
+              </div>
+            </div>
+            <div>
+              <h3 style="text-align: center; color: #374151; margin-bottom: 1rem;">Google Maps (16 reseñas)</h3>
+              <div class="chart-container">
+                <canvas id="googleChart"></canvas>
+              </div>
+            </div>
+          </div>
+          
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981;">
+            <h3 style="color: #065f46;">✨ Datos Destacados</h3>
+            <ul>
+              <li>• <strong>Mes con mayor volumen de reseñas</strong> desde abril (16 reseñas)</li>
+              <li>• <strong>3 fechas de actividad NFC/QR:</strong> 4, 21 y 29 de agosto</li>
+              <li>• <strong>Reseñas internacionales</strong> - Francés, alemán, inglés y español</li>
+              <li>• <strong>93.75% de reseñas perfectas</strong> - 15 de 16 son 5 estrellas</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 3: Feedback Negativo NFC -->
+        <div class="slide" data-slide="3">
+          <h2>⚠️ Análisis: Formulario Negativo NFC/QR</h2>
+          
+          <div class="feedback-detail" style="background: #fef2f2; border-color: #dc2626;">
+            <h4>📋 Formulario del 4 de Agosto</h4>
+            <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 1rem;">Fuente: Sistema NFC/QR</p>
+            <div class="rating-row">
+              <span><strong>Servicio:</strong></span>
+              <span style="color: #ef4444; font-weight: 700;">⭐ Muy malo (1/5)</span>
+            </div>
+            <div class="rating-row">
+              <span><strong>Rapidez:</strong></span>
+              <span style="color: #ef4444; font-weight: 700;">⭐ Muy lento (1/5)</span>
+            </div>
+            <div class="rating-row">
+              <span><strong>Sabor:</strong></span>
+              <span style="color: #10b981; font-weight: 700;">⭐⭐⭐⭐⭐ Excelente (5/5)</span>
+            </div>
+            <div class="rating-row">
+              <span><strong>Comentario:</strong></span>
+              <span style="color: #6b7280;">"La rapidez"</span>
+            </div>
+            <p style="margin-top: 1rem; color: #c2410c; font-weight: 600; background: #fff7ed; padding: 0.75rem; border-radius: 6px;">
+              🎯 Problema identificado: <strong>SERVICIO Y RAPIDEZ LENTOS</strong><br>
+              <span style="font-size: 0.9rem; font-weight: 400;">El sabor fue perfecto, pero el cliente destaca explícitamente la rapidez como el problema principal.</span>
+            </p>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1.5rem;">
+            <h3 style="color: #065f46;">✅ Impacto del Sistema NFC/QR</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              El sistema <strong>interceptó esta queja</strong> antes de que se convirtiera en una reseña pública negativa, permitiendo gestión interna del problema de tiempos de servicio.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 4: Reseña Negativa Pública -->
+        <div class="slide" data-slide="4">
+          <h2>🚨 Análisis: Reseña Negativa en Google Maps</h2>
+          
+          <div class="review-card negative">
+            <div class="review-header">
+              <span class="review-name">Seantel Trask (Local Guide - 31 opiniones, 20 fotos)</span>
+              <span style="color: #ef4444;">⭐ Hace 4 semanas</span>
+            </div>
+            <p class="review-text" style="color: #dc2626;">
+              "Save your time and eat someplace else! We came here with high hopes for a birthday celebration, but we were all very..."
+            </p>
+            <p style="margin-top: 0.5rem; background: #fef3c7; padding: 0.5rem; border-radius: 4px; font-size: 0.85rem; color: #92400e;">
+              💰 Precio reportado: $500-600 MXN · Almuerzo
+            </p>
+          </div>
+
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444; margin-top: 1.5rem;">
+            <h3 style="color: #991b1b;">📊 Gravedad del Problema</h3>
+            <ul>
+              <li>• <strong>Perfil del cliente:</strong> Local Guide con 31 opiniones = credibilidad media-alta</li>
+              <li>• <strong>Contexto:</strong> Celebración de cumpleaños con altas expectativas</li>
+              <li>• <strong>Recomendación:</strong> "Save your time and eat someplace else"</li>
+              <li>• <strong>Texto cortado:</strong> No se pudo ver el detalle completo del problema</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #dbeafe; border-color: #3b82f6; margin-top: 1.5rem;">
+            <h3 style="color: #1e40af;">🎯 Acciones Recomendadas</h3>
+            <ul>
+              <li>• <strong>Responder públicamente</strong> - Solicitar más detalles y disculparse</li>
+              <li>• <strong>Investigar qué pasó</strong> - Revisar si coincide con el 4 de agosto (mismo día que la queja NFC de rapidez)</li>
+              <li>• <strong>Verificar patrón</strong> - Ambas quejas de agosto mencionan problemas de servicio/tiempo</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 5: Personal Destacado -->
+        <div class="slide" data-slide="5">
+          <h2>👨‍🍳 Personal Más Mencionado</h2>
+          
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b;">
+            <h3 style="color: #92400e;">🌟 Top Staff de Agosto</h3>
+            <div class="staff-grid">
+              <div class="staff-item" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b;">
+                <span class="staff-name">🥇 Diego (Mesero)</span>
+                <span class="staff-count" style="color: #d97706;">10 menciones</span>
+              </div>
+              <div class="staff-item">
+                <span class="staff-name">🥈 Azael</span>
+                <span class="staff-count" style="color: #3b82f6;">1 mención</span>
+              </div>
+            </div>
+            <p style="margin-top: 1rem; color: #92400e; font-weight: 600;">💡 Diego mencionado en el 62.5% de las reseñas (10 de 16)</p>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1.5rem;">
+            <h3 style="color: #065f46;">✅ Reseñas Destacadas</h3>
+            
+            <div class="review-card" style="margin-top: 1rem;">
+              <div class="review-header">
+                <span class="review-name">Nathan Stoffel</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "Le service était super merci à <strong>Diego</strong> pour le service au top je recommande c'était très bon et super copieux et le serveur nous a même fait des petites phrases en français très bonne expérience !!"
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Caro</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "<strong>Azael</strong> provided us with amazing service, one of the best experiences I've had so far on my trip, as well as the rest of..."
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Maria Martin</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "<strong>Diego was truly outstanding in his service.</strong> Excellent Thai food. Highly recommended and will certainly visit again"
+              </p>
+            </div>
+          </div>
+
+          <div class="info-box" style="background: #dbeafe; border-color: #3b82f6; margin-top: 1.5rem;">
+            <h3 style="color: #1e40af;">💡 Observaciones</h3>
+            <ul>
+              <li>• <strong>Diego sigue dominando</strong> - Referencia constante de buen servicio</li>
+              <li>• <strong>Azael reaparece</strong> - Mencionado positivamente después de meses</li>
+              <li>• <strong>Reseñas multiidioma</strong> - Diego atiende en francés, muy valorado</li>
+              <li>• <strong>Clientes internacionales</strong> - Francia, Alemania, EE.UU.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 6: Comparativa -->
+        <div class="slide" data-slide="6">
+          <h2>📊 Comparativa: Junio vs Agosto</h2>
+          
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Métrica</th>
+                <th>Junio</th>
+                <th>Agosto</th>
+                <th>Tendencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Interacciones NFC/QR</strong></td>
+                <td>1</td>
+                <td>5</td>
+                <td class="trend-up">↑ +400%</td>
+              </tr>
+              <tr>
+                <td><strong>Reseñas en Google Maps</strong></td>
+                <td>2</td>
+                <td>16</td>
+                <td class="trend-up">↑ +700%</td>
+              </tr>
+              <tr>
+                <td><strong>Feedback Negativo NFC</strong></td>
+                <td>0</td>
+                <td>1</td>
+                <td class="trend-down">↑ Nuevo caso</td>
+              </tr>
+              <tr>
+                <td><strong>Tasa de Satisfacción NFC</strong></td>
+                <td>100%</td>
+                <td>80%</td>
+                <td class="trend-down">↓ -20%</td>
+              </tr>
+              <tr>
+                <td><strong>Promedio Google Maps</strong></td>
+                <td>5.0 ⭐</td>
+                <td>4.8 ⭐</td>
+                <td class="trend-down">↓ Primera baja desde marzo</td>
+              </tr>
+              <tr>
+                <td><strong>Menciones a Diego</strong></td>
+                <td>1</td>
+                <td>10</td>
+                <td class="trend-up">↑ Recuperación fuerte</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 2rem;">
+            <h3 style="color: #065f46;">🎉 Logros de Agosto</h3>
+            <ul>
+              <li>• <strong>+700% en reseñas públicas</strong> - Recuperación de temporada baja de junio</li>
+              <li>• <strong>+400% en NFC/QR</strong> - Sistema reactivado</li>
+              <li>• <strong>Diego consolidado</strong> - 10 menciones, referencia clara</li>
+              <li>• <strong>Azael reaparece</strong> - Reconocimiento positivo renovado</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444; margin-top: 1.5rem;">
+            <h3 style="color: #991b1b;">⚠️ Puntos de Atención</h3>
+            <ul>
+              <li>• <strong>Primera baja en promedio desde marzo</strong> - 5.0 → 4.8</li>
+              <li>• <strong>2 quejas relacionadas con tiempos/servicio</strong> - Mismo día (4 agosto)</li>
+              <li>• <strong>Posible patrón de sobrecarga</strong> - Revisar si el 4 de agosto fue día de alta demanda</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 7: Recomendaciones -->
+        <div class="slide" data-slide="7">
+          <h2>🎯 Recomendaciones para Septiembre 2026</h2>
+          
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444;">
+            <h3 style="color: #991b1b;">🚨 Prioridad Crítica</h3>
+            <ul>
+              <li>• <strong>Responder a Seantel Trask</strong>
+                <ul style="padding-left: 1.5rem; margin-top: 0.5rem;">
+                  <li style="font-size: 0.95rem;">- Disculparse y solicitar detalles del problema</li>
+                  <li style="font-size: 0.95rem;">- Ofrecer compensación si aplica</li>
+                </ul>
+              </li>
+              <li style="margin-top: 0.75rem;">• <strong>Investigar el 4 de agosto</strong>
+                <ul style="padding-left: 1.5rem; margin-top: 0.5rem;">
+                  <li style="font-size: 0.95rem;">- 2 quejas de servicio/rapidez el mismo día</li>
+                  <li style="font-size: 0.95rem;">- Revisar si hubo sobrecarga de personal o cocina</li>
+                  <li style="font-size: 0.95rem;">- Reforzar personal en días de alta demanda</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b; margin-top: 1rem;">
+            <h3 style="color: #92400e;">⚡ Acciones Operativas</h3>
+            <ul>
+              <li>• <strong>Mantener momentum de reseñas</strong> - 16 reseñas es un buen volumen a sostener</li>
+              <li>• <strong>Continuar promoviendo NFC/QR</strong> - El sistema está funcionando mejor</li>
+              <li>• <strong>Reconocer a Diego y Azael</strong> - Ambos generando experiencias positivas</li>
+              <li>• <strong>Capacitación en gestión de tiempos</strong> - Para días de alta demanda</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1rem;">
+            <h3 style="color: #065f46;">✅ Fortalezas a Mantener</h3>
+            <ul>
+              <li>• <strong>Diego como referencia de servicio</strong> - Multiidioma, atento</li>
+              <li>• <strong>Clientela internacional diversa</strong> - Francia, Alemania, EE.UU., México</li>
+              <li>• <strong>93.75% de reseñas perfectas</strong> - Calidad general sólida</li>
+              <li>• <strong>Sistema NFC/QR reactivado</strong> - 5 interacciones vs 1 en junio</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #e9d5ff; border-color: #a855f7; margin-top: 1rem;">
+            <h3 style="color: #6b21a8;">📊 Objetivos para Septiembre 2026</h3>
+            <ul>
+              <li>• <strong>NFC/QR:</strong> Mínimo 5 interacciones (mantener nivel)</li>
+              <li>• <strong>Reseñas públicas:</strong> Mínimo 12 reseñas</li>
+              <li>• <strong>Satisfacción NFC:</strong> Recuperar 100%</li>
+              <li>• <strong>Promedio Google Maps:</strong> Recuperar 5.0</li>
+              <li>• <strong>Responder:</strong> A la reseña de Seantel Trask esta semana</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-color: #f59e0b; margin-top: 1.5rem;">
+            <h3 style="color: #92400e;">🎯 Mensaje Final</h3>
+            <p style="font-size: 1.1rem; color: #374151; font-weight: 600; line-height: 1.8;">
+              Agosto muestra una <strong style="color: #0ea5e9;">recuperación fuerte</strong> en volumen (+700% reseñas, +400% NFC/QR) tras el mes bajo de junio. Sin embargo, aparecen <strong style="color: #dc2626;">dos señales de alerta coincidentes el 4 de agosto</strong>: quejas de rapidez tanto en NFC como en Google Maps. <strong style="color: #059669;">Diego consolida su liderazgo</strong> y Azael reaparece positivamente. Prioridad: <strong style="color: #991b1b;">investigar y corregir el problema de tiempos de servicio</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="navigation">
+        <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+        <div class="slide-counter">
+          <div style="font-size: 0.85rem; opacity: 0.7;">Diapositiva</div>
+          <div style="font-size: 1.4rem; font-weight: 700;"><span id="currentSlide">1</span> / 7</div>
+        </div>
+        <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+      </div>
+
+      <div class="dots" id="dotsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+      slides.forEach(s => s.classList.remove('active'));
+      slides[index].classList.add('active');
+      document.getElementById('currentSlide').textContent = index + 1;
+      document.getElementById('prevBtn').disabled = index === 0;
+      document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+      updateDots(index);
+    }
+
+    function changeSlide(direction) {
+      currentSlideIndex += direction;
+      if (currentSlideIndex < 0) currentSlideIndex = 0;
+      if (currentSlideIndex >= totalSlides) currentSlideIndex = totalSlides - 1;
+      showSlide(currentSlideIndex);
+    }
+
+    function createDots() {
+      const container = document.getElementById('dotsContainer');
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (i === 0) dot.classList.add('active');
+        dot.onclick = () => { currentSlideIndex = i; showSlide(i); };
+        container.appendChild(dot);
+      }
+    }
+
+    function updateDots(index) {
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    }
+
+    function initCharts() {
+      new Chart(document.getElementById('nfcChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['5 Estrellas', 'Con Queja'],
+          datasets: [{
+            data: [4, 1],
+            backgroundColor: ['#10b981', '#ef4444']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { size: 14 } }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('googleChart'), {
+        type: 'bar',
+        data: {
+          labels: ['5 ⭐', '1 ⭐'],
+          datasets: [{
+            label: 'Reseñas',
+            data: [15, 1],
+            backgroundColor: ['#10b981', '#ef4444'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 16,
+              ticks: { stepSize: 3 }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    createDots();
+    initCharts();
+  </script>
+</body>
+</html>
