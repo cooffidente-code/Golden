@@ -83,6 +83,10 @@
     Tu opinión nos ayuda a mejorar 💛
   </footer>
   <script>
+    // URL de la app web de Google Apps Script (hoja "Golden Cham - Toques tarjeta").
+    // Pega aquí la URL que te da Apps Script al desplegar como app web.
+    const SCRIPT_URL = "https://script.google.com/macros/s/PEGA_AQUI_TU_URL/exec";
+
     const stars = document.querySelectorAll('.star');
     function getDeviceName() {
       const ua = navigator.userAgent;
@@ -102,20 +106,38 @@
         }
       });
       const device = getDeviceName();
-      const icon = (starIndex <= 3) ? "❌" : "✅";
-      const token = "8374193660:AAGC1hPrKY1qBNli-QblOssUJf4cHMhNfLc";
-      const chat_id = "1917434175";
-      const message = `${icon} Golden Cham Thai - Nueva calificación:\n⭐ Estrellas: ${starIndex}\n📱 Desde: ${device}`;
-      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chat_id,
-          text: message
-        })
-      }).catch(error => {
-        console.error('Error enviando a Telegram', error);
+      // Guarda el toque en la hoja de Google. Se usa sendBeacon para que el
+      // envío sobreviva aunque la página cambie de inmediato (500 ms después
+      // redirige al formulario o a Google Maps); si no está disponible, usa
+      // fetch con keepalive. No necesitamos leer la respuesta.
+      var payload = JSON.stringify({
+        stars: starIndex,
+        device: device,
+        at: new Date().toISOString()
       });
+      var sent = false;
+      try {
+        if (navigator.sendBeacon) {
+          sent = navigator.sendBeacon(SCRIPT_URL, new Blob([payload], { type: 'text/plain' }));
+        }
+      } catch (error) {
+        sent = false;
+      }
+      if (!sent) {
+        try {
+          fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            keepalive: true,
+            headers: { 'Content-Type': 'text/plain' },
+            body: payload
+          }).catch(function (error) {
+            console.error('Error guardando en la hoja', error);
+          });
+        } catch (error) {
+          console.error('Error guardando en la hoja', error);
+        }
+      }
       setTimeout(() => {
         if (starIndex <= 3) {
           window.location.href = "https://docs.google.com/forms/d/e/1FAIpQLSexcPurMhVaBv3y7-_bMXqIh8n58bjaLoae08b-rdSFArNgjw/viewform?usp=publish-editor";
