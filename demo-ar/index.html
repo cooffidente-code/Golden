@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú | Golden Cham Thai, Tulum</title>
+<meta name="description" content="Menú digital de Golden Cham Thai, Tulum. Mira cada platillo en 3D y realidad aumentada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1614;--bg2:#16201d;--ink:#efe8d8;--mute:#a3a392;--gold:#c7a35b;--gold2:#e2c88b;--line:rgba(199,163,91,.3)}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:300;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6;
+background-image:radial-gradient(ellipse at 50% -10%,rgba(199,163,91,.09),transparent 55%)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.serif{font-family:'Cormorant Garamond','Times New Roman',serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;letter-spacing:.04em;color:var(--gold2)}
+.brand small{display:block;font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;letter-spacing:.06em;color:var(--mute)}
+.back{font-size:.95rem;color:var(--mute);padding:8px 0}
+.back:hover{color:var(--gold2)}
+.foot{margin:70px 0 34px;padding-top:22px;border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:.85rem;letter-spacing:.03em}
+.thai{font-family:'Cormorant Garamond','Noto Serif Thai','Thonburi','Leelawadee UI',serif;color:var(--gold);letter-spacing:.06em}
+.ph{background:radial-gradient(circle at 50% 42%,#233630 0%,#16201d 55%,#0f1614 100%)}
+
+.hero{text-align:center;padding:64px 0 46px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(2.8rem,8vw,5rem);line-height:1.05;color:var(--ink)}
+.hero .thai{font-size:1.4rem;margin-top:10px}
+.hero p.lead{margin:22px auto 0;max-width:46ch;color:var(--mute);font-size:1.08rem}
+.hero .ornament{width:70px;height:1px;background:var(--gold);margin:26px auto 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:34px}
+.card{display:block;border:1px solid var(--line);background:rgba(22,32,29,.55);transition:border-color .35s,transform .35s}
+.card:hover{border-color:var(--gold);transform:translateY(-4px)}
+.pic{position:relative;aspect-ratio:4/5;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.body{padding:28px 28px 26px}
+.sub{font-size:.95rem;color:var(--mute);margin-bottom:6px}
+.body h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:2.1rem;line-height:1.1}
+.body .thai{font-size:1.2rem;margin:4px 0 14px}
+.body .d{color:#d0cabb;font-size:1.02rem;line-height:1.75;margin-bottom:22px}
+.foot2{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:16px}
+.p{font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-weight:500;color:var(--gold2)}
+.p small{font-family:'Jost',sans-serif;font-size:.85rem;font-weight:300;color:var(--mute)}
+.go{color:var(--gold2);font-size:.98rem;border-bottom:1px solid var(--gold);padding-bottom:2px}
+.how{margin:56px auto 0;max-width:56ch;text-align:center;color:var(--mute);font-size:1rem}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:26px}.hero{padding:44px 0 34px}.body{padding:22px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Golden Cham Thai</h1>
+    <p class="lead">Cocina tailandesa en Tulum. Toca un platillo para verlo en 3D y colocarlo sobre tu mesa con realidad aumentada.</p>
+    <div class="ornament"></div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a class="card" href="padthai.html">
+        <div class="pic ph" id="pic-padthai">
+          <img src="posterpadthai.jpg" alt="Foto de Pad Thai de Camarón" width="800" height="1000" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </div>
+        <div class="body">
+          <p class="sub">Fideos salteados</p>
+          <h2>Pad Thai de Camarón</h2>
+          <p class="thai" lang="th">ผัดไทยกุ้ง</p>
+          <p class="d">Fideos de arroz salteados con salsa de tamarindo, camarón, zanahoria, repollo, huevo, brotes de soya, cacahuate y cebollín.</p>
+          <div class="foot2"><span class="p">$370 <small>MXN</small></span><span class="go">Ver en 3D y AR</span></div>
+        </div>
+      </a>
+      <a class="card" href="tomyum.html">
+        <div class="pic ph" id="pic-tomyum">
+          <img src="postertomyum.jpg" alt="Foto de Tom Yum de Camarón" width="800" height="1000" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </div>
+        <div class="body">
+          <p class="sub">Sopa</p>
+          <h2>Tom Yum de Camarón</h2>
+          <p class="thai" lang="th">ต้มยำกุ้ง</p>
+          <p class="d">Sopa con lemongrass, camarón, cebolla, champiñones, lima kaffir, jitomate y chile.</p>
+          <div class="foot2"><span class="p">$235 <small>MXN</small></span><span class="go">Ver en 3D y AR</span></div>
+        </div>
+      </a>
+    </div>
+    <p class="how">La realidad aumentada funciona en iPhone y en Android compatibles, desde Safari o Chrome. No necesitas instalar ninguna app.</p>
+  </main>
+
+  <footer class="foot">Golden Cham Thai, Tulum</footer>
+</div>
+</body>
+</html>
