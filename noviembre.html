@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte Golden Cham Thai - Noviembre 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f3f4f6; overflow-x: hidden; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .report-box { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; }
+
+    .report-header {
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header-content { position: relative; z-index: 1; text-align: center; color: white; }
+    .header-content h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .header-content .subtitle { font-size: 1.3rem; opacity: 0.9; }
+
+    .slide { display: none; padding: 3rem; min-height: 550px; }
+    .slide.active { display: block; animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .slide h2 { font-size: 2rem; color: #1f2937; margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .metric-card { padding: 1.5rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s; }
+    .metric-card:hover { transform: translateY(-5px); }
+    .metric-card .value { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .metric-card .label { font-size: 1.1rem; color: #374151; font-weight: 600; }
+    .metric-card .desc { font-size: 0.85rem; color: #6b7280; margin-top: 0.5rem; }
+
+    .chart-container { position: relative; height: 350px; margin: 1.5rem 0; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+
+    .info-box { padding: 1.5rem; border-radius: 12px; margin: 1rem 0; border-left: 4px solid; }
+    .info-box h3 { font-size: 1.2rem; margin-bottom: 1rem; }
+    .info-box ul { list-style: none; padding-left: 0; }
+    .info-box li { padding: 0.5rem 0; color: #374151; }
+
+    .staff-grid { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    .staff-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .staff-name { font-size: 1.1rem; font-weight: 600; }
+    .staff-count { font-size: 1.3rem; font-weight: 800; }
+
+    .keywords-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .keyword-card { background: white; padding: 1.25rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
+    .keyword-card .count { font-size: 1.8rem; font-weight: 800; color: #10b981; }
+
+    .compare-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .compare-table th, .compare-table td { padding: 1rem; text-align: center; border-bottom: 1px solid #e5e7eb; }
+    .compare-table th { background: #f9fafb; font-weight: 700; color: #374151; }
+    .compare-table td { font-size: 1.1rem; }
+    .trend-up { color: #10b981; font-weight: 700; }
+    .trend-down { color: #ef4444; font-weight: 700; }
+    .trend-equal { color: #6b7280; font-weight: 700; }
+
+    .navigation { background: #1f2937; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; color: white; }
+    .nav-button { padding: 0.75rem 2rem; background: #6366f1; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .nav-button:hover:not(:disabled) { background: #4338ca; transform: translateY(-2px); }
+    .nav-button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .slide-counter { text-align: center; }
+    .dots { display: flex; gap: 0.5rem; justify-content: center; padding: 1rem; background: #1f2937; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #4b5563; cursor: pointer; transition: all 0.3s; }
+    .dot.active { background: #6366f1; width: 30px; border-radius: 6px; }
+
+    .feedback-detail { background: #fff7ed; border: 2px solid #fb923c; border-radius: 10px; padding: 1.5rem; margin-top: 1rem; }
+    .feedback-detail h4 { color: #c2410c; margin-bottom: 1rem; }
+    .rating-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #fed7aa; }
+    .rating-row:last-child { border-bottom: none; }
+
+    .review-card { background: white; border-left: 4px solid #10b981; padding: 1rem; margin: 0.75rem 0; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .review-card.negative { border-left-color: #ef4444; }
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .review-name { font-weight: 700; color: #1f2937; }
+    .review-text { color: #374151; font-size: 0.95rem; line-height: 1.6; }
+
+    .highlight-box { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 2rem; border-radius: 15px; border: 3px solid #f59e0b; margin: 2rem 0; text-align: center; }
+
+    @media (max-width: 768px) {
+      .slide { padding: 1.5rem; }
+      .header-content h1 { font-size: 1.8rem; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .navigation { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="report-box">
+      <div class="report-header">
+        <div class="header-content">
+          <h1>🍜 Golden Cham Thai</h1>
+          <p class="subtitle">Reporte de Reputación Digital - Noviembre 2026</p>
+        </div>
+      </div>
+
+      <div class="slides-container">
+        <!-- Slide 1: Resumen Ejecutivo -->
+        <div class="slide active" data-slide="1">
+          <h2>📊 Resumen Ejecutivo</h2>
+
+          <div class="highlight-box">
+            <h3 style="color: #92400e; font-size: 1.5rem; margin-bottom: 1rem;">📈 Mes sin Reseñas Negativas</h3>
+            <p style="font-size: 3rem; font-weight: 800; color: #d97706; margin: 1rem 0;">8</p>
+            <p style="font-size: 1.3rem; color: #92400e; font-weight: 600;">Reseñas públicas en Google Maps</p>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card" style="background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);">
+              <div class="value" style="color: #4b5563;">Sin conteo</div>
+              <div class="label">Toques de Tarjeta NFC/QR</div>
+              <div class="desc">0 toques reales de clientes en noviembre</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);">
+              <div class="value" style="color: #d97706;">8</div>
+              <div class="label">Reseñas Públicas</div>
+              <div class="desc">7 de 5⭐ + 1 de 4⭐</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);">
+              <div class="value" style="color: #4b5563;">Sin conteo</div>
+              <div class="label">Satisfacción NFC/QR</div>
+              <div class="desc">No comparable: sin toques en el mes</div>
+            </div>
+            <div class="metric-card" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
+              <div class="value" style="color: #059669;">0</div>
+              <div class="label">Casos Negativos</div>
+              <div class="desc">0 formularios de queja y 0 reseñas de 1-3⭐</div>
+            </div>
+          </div>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b;">
+            <h3 style="color: #92400e;">⭐ Promedio de Calificación en Google Maps</h3>
+            <p style="font-size: 2.5rem; font-weight: 800; color: #d97706; text-align: center;">4.9 / 5.0</p>
+            <p style="text-align: center; color: #6b7280; margin-top: 0.5rem;">7 reseñas perfectas + 1 reseña de 4 estrellas · Sube desde 4.8 en agosto</p>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1.5rem;">
+            <h3 style="color: #065f46;">✅ Mes Limpio en Reputación</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              Noviembre no tuvo <strong>ninguna reseña negativa pública</strong> ni <strong>ningún formulario de queja</strong>. La reseña más baja fue de 4⭐ (Bram Peters, sin texto). El punto a revisar es otro: <strong>no se registró ningún toque real de tarjeta</strong>, así que no se puede medir si las tarjetas generaron reseñas este mes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide 2: Distribución -->
+        <div class="slide" data-slide="2">
+          <h2>📈 Distribución y Actividad</h2>
+          <div class="charts-grid">
+            <div>
+              <h3 style="text-align: center; color: #374151; margin-bottom: 1rem;">NFC/QR (sin toques en noviembre)</h3>
+              <div class="info-box" style="background: #f3f4f6; border-color: #9ca3af; margin-top: 1.5rem;">
+                <h3 style="color: #374151;">Sin conteo</h3>
+                <ul>
+                  <li>• <strong>0 toques reales</strong> de clientes en noviembre</li>
+                  <li>• Las únicas 2 filas de la hoja eran <strong>pruebas de producción del 29 de noviembre</strong> (1★ a las 15:56:08 y 5★ a las 15:56:48, "Otro dispositivo") y se borraron</li>
+                  <li>• La hoja quedó solo con los encabezados: Fecha, Estrellas, Dispositivo</li>
+                  <li>• Sin toques no hay distribución por estrellas ni por dispositivo que graficar</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <h3 style="text-align: center; color: #374151; margin-bottom: 1rem;">Google Maps (8 reseñas)</h3>
+              <div class="chart-container">
+                <canvas id="googleChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981;">
+            <h3 style="color: #065f46;">✨ Datos Destacados</h3>
+            <ul>
+              <li>• <strong>87.5% de reseñas perfectas</strong> - 7 de 8 son 5 estrellas</li>
+              <li>• <strong>Roy mencionado en 4 de 8 reseñas</strong> (Priya, Peaches, Nadine y naia)</li>
+              <li>• <strong>Promedio sube a 4.9</strong> - Desde 4.8 en agosto</li>
+              <li>• <strong>0 reseñas negativas</strong> - La más baja es de 4⭐ sin texto</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 3: Toques de Tarjeta -->
+        <div class="slide" data-slide="3">
+          <h2>📱 Toques de Tarjeta NFC/QR</h2>
+
+          <div class="info-box" style="background: #f3f4f6; border-color: #9ca3af;">
+            <h3 style="color: #374151;">Estado del Sistema en Noviembre</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              El sistema de tarjetas <strong>sigue activo</strong> y registra cada toque en Google Sheets desde el 29 de noviembre de 2026. Pero en noviembre <strong>no se registró ningún toque real de cliente</strong>: la hoja "Golden Cham - Toques tarjeta" solo tenía 2 filas, ambas pruebas de producción, que se borraron para dejar el mes limpio.
+            </p>
+          </div>
+
+          <div class="feedback-detail" style="background: #f9fafb; border-color: #9ca3af;">
+            <h4 style="color: #374151;">📋 Las 2 filas borradas (pruebas del 29 de noviembre)</h4>
+            <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 1rem;">Fuente: Hoja "Golden Cham - Toques tarjeta" · Borradas el 8 de diciembre de 2026</p>
+            <div class="rating-row">
+              <span><strong>Prueba 1:</strong></span>
+              <span style="color: #6b7280; font-weight: 700;">1★ · 29 nov 2026, 15:56:08 · Otro dispositivo</span>
+            </div>
+            <div class="rating-row">
+              <span><strong>Prueba 2:</strong></span>
+              <span style="color: #6b7280; font-weight: 700;">5★ · 29 nov 2026, 15:56:48 · Otro dispositivo</span>
+            </div>
+            <p style="margin-top: 1rem; color: #374151; font-weight: 600; background: #f3f4f6; padding: 0.75rem; border-radius: 6px;">
+              🎯 Estas filas eran pruebas del sistema, no clientes. Al borrarlas, noviembre queda con <strong>0 toques reales</strong> y la hoja solo con los encabezados.
+            </p>
+          </div>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b; margin-top: 1.5rem;">
+            <h3 style="color: #92400e;">⚠️ Qué significa "Sin conteo"</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              Con 0 toques <strong>no se puede calcular</strong> satisfacción de tarjetas ni comparar con el 80% de agosto. No es una baja ni un 0%: es que no hay datos. Un toque solo significa que el cliente tocó una estrella; no significa que haya dejado reseña o llenado el formulario, por eso los toques y las reseñas nunca cuadran exacto.
+            </p>
+          </div>
+
+          <div class="info-box" style="background: #dbeafe; border-color: #3b82f6; margin-top: 1.5rem;">
+            <h3 style="color: #1e40af;">🎯 Acción Recomendada</h3>
+            <ul>
+              <li>• <strong>Verificar que las tarjetas se estén entregando</strong> - Preguntar a los meseros si dan la tarjeta al cliente al final de la comida</li>
+              <li>• <strong>Revisar que el toque funcione</strong> - Probar una tarjeta con un teléfono para confirmar que abre la página de estrellas</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 4: Formularios -->
+        <div class="slide" data-slide="4">
+          <h2>📝 Formularios y Casos Negativos</h2>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981;">
+            <h3 style="color: #065f46;">✅ Sin Quejas en Noviembre</h3>
+            <p style="font-size: 1.05rem; color: #374151;">
+              La hoja "Golden Cham - Respuestas quejas" está <strong>vacía</strong> (solo encabezados): ningún cliente de 1 a 3 estrellas llenó el formulario de quejas en noviembre. El formulario pregunta por servicio del mesero, rapidez y sabor del platillo.
+            </p>
+          </div>
+
+          <div class="review-card">
+            <div class="review-header">
+              <span class="review-name">Bram Peters — la reseña más baja del mes</span>
+              <span style="color: #f59e0b;">⭐⭐⭐⭐ (4★)</span>
+            </div>
+            <p class="review-text">
+              Sin texto escrito. Solo valoraciones por categoría: Comida 5, Servicio 4, Ambiente 5.
+            </p>
+            <p style="margin-top: 0.5rem; background: #fef3c7; padding: 0.5rem; border-radius: 4px; font-size: 0.85rem; color: #92400e;">
+              💡 Es la única reseña que no es de 5 estrellas en noviembre, y aun así es positiva (4 de 5).
+            </p>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1.5rem;">
+            <h3 style="color: #065f46;">📊 Resumen de Casos</h3>
+            <ul>
+              <li>• <strong>Formularios de queja:</strong> 0</li>
+              <li>• <strong>Reseñas públicas de 1-3⭐:</strong> 0</li>
+              <li>• <strong>Reseñas de 4⭐:</strong> 1 (Bram Peters, sin texto)</li>
+              <li>• <strong>Reseñas de 5⭐:</strong> 7</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #dbeafe; border-color: #3b82f6; margin-top: 1.5rem;">
+            <h3 style="color: #1e40af;">🎯 Acciones Recomendadas</h3>
+            <ul>
+              <li>• <strong>No hay quejas que responder</strong> - Nada pendiente de gestión interna este mes</li>
+              <li>• <strong>Decisión abierta:</strong> agregar o no un campo de comentario al formulario de quejas (hoy solo pregunta servicio, rapidez y sabor)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 5: Personal Destacado -->
+        <div class="slide" data-slide="5">
+          <h2>👨‍🍳 Personal Más Mencionado</h2>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b;">
+            <h3 style="color: #92400e;">🌟 Top Staff de Noviembre</h3>
+            <div class="staff-grid">
+              <div class="staff-item" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b;">
+                <span class="staff-name">🥇 Roy</span>
+                <span class="staff-count" style="color: #d97706;">4 menciones</span>
+              </div>
+              <div class="staff-item">
+                <span class="staff-name">Diego</span>
+                <span class="staff-count" style="color: #6b7280;">0 menciones</span>
+              </div>
+            </div>
+            <p style="margin-top: 1rem; color: #92400e; font-weight: 600;">💡 Roy mencionado en el 50% de las reseñas (4 de 8)</p>
+            <p style="margin-top: 0.5rem; color: #374151;">Diego no aparece en ninguna reseña de noviembre, aunque tuvo 10 menciones en agosto. Es un dato neutro: ningún cliente lo mencionó este mes, no una queja sobre su servicio.</p>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1.5rem;">
+            <h3 style="color: #065f46;">✅ Reseñas Destacadas</h3>
+
+            <div class="review-card" style="margin-top: 1rem;">
+              <div class="review-header">
+                <span class="review-name">Priya Gogna</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "<strong>Roy</strong> gives excellent customer service! The food is also amazing. We came back twice because it was so good and the people were the lovely."
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Nadine A</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "We visited twice over 24 hours, and enjoyed both deal. Very authentic Thai food and great drinks. <strong>Roy</strong> made our experience! He is a phenomenal host."
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">naia</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "The food is delicious, really good portion sizes! Drinks are also good value for money. <strong>Roy</strong> is lovely and very attentive"
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Lore Dávalos</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "Es increíble la experiencia entre comida, atención, calidad y calor humano.. Que bárbarooos.!!!!"
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Merlin Rhoda</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "Wonderful Thai food right on Avenida Tulum. Thank you for a great dinner!"
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Dani Rhoda</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "Service was outstanding, the food was delicious. They have indoor and patio seating, the patio was loud but inside was perfect."
+              </p>
+            </div>
+
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-name">Peaches Brown-Senior</span>
+                <span style="color: #f59e0b;">⭐⭐⭐⭐⭐</span>
+              </div>
+              <p class="review-text">
+                "Great food, drinks and service from <strong>Roy</strong>"
+              </p>
+            </div>
+          </div>
+
+          <div class="info-box" style="background: #dbeafe; border-color: #3b82f6; margin-top: 1.5rem;">
+            <h3 style="color: #1e40af;">💡 Observaciones</h3>
+            <ul>
+              <li>• <strong>Roy es la referencia de noviembre</strong> - Servicio y atención en 4 de 8 reseñas</li>
+              <li>• <strong>Diego sin menciones este mes</strong> - Venía de 10 menciones en agosto; vale preguntar si estuvo de turno</li>
+              <li>• <strong>Clientes que repiten</strong> - Priya y Nadine volvieron dos veces por lo bueno que estaba</li>
+              <li>• <strong>Comida y porciones</strong> - Lo más elogiado junto al servicio</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 6: Comparativa -->
+        <div class="slide" data-slide="6">
+          <h2>📊 Comparativa: Agosto vs Noviembre</h2>
+
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Métrica</th>
+                <th>Agosto</th>
+                <th>Noviembre</th>
+                <th>Tendencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Interacciones NFC/QR</strong></td>
+                <td>5</td>
+                <td>Sin conteo</td>
+                <td class="trend-equal">No comparable</td>
+              </tr>
+              <tr>
+                <td><strong>Reseñas en Google Maps</strong></td>
+                <td>16</td>
+                <td>8</td>
+                <td class="trend-down">↓ -50%</td>
+              </tr>
+              <tr>
+                <td><strong>Feedback Negativo NFC</strong></td>
+                <td>1</td>
+                <td>0</td>
+                <td class="trend-up">↓ Sin quejas</td>
+              </tr>
+              <tr>
+                <td><strong>Tasa de Satisfacción NFC</strong></td>
+                <td>80%</td>
+                <td>Sin conteo</td>
+                <td class="trend-equal">No comparable</td>
+              </tr>
+              <tr>
+                <td><strong>Promedio Google Maps</strong></td>
+                <td>4.8 ⭐</td>
+                <td>4.9 ⭐</td>
+                <td class="trend-up">↑ Mejora</td>
+              </tr>
+              <tr>
+                <td><strong>Menciones a Roy</strong></td>
+                <td>No registrado</td>
+                <td>4</td>
+                <td class="trend-up">↑ Referencia del mes</td>
+              </tr>
+              <tr>
+                <td><strong>Menciones a Diego</strong></td>
+                <td>10</td>
+                <td>0</td>
+                <td class="trend-down">↓ Sin menciones</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 2rem;">
+            <h3 style="color: #065f46;">🎉 Logros de Noviembre</h3>
+            <ul>
+              <li>• <strong>Promedio sube a 4.9</strong> - El mejor promedio del servicio hasta ahora</li>
+              <li>• <strong>0 casos negativos</strong> - Sin quejas ni reseñas de 1-3⭐</li>
+              <li>• <strong>Roy consolidado</strong> - 4 menciones, referencia clara del mes</li>
+              <li>• <strong>87.5% de reseñas perfectas</strong> - 7 de 8 son 5 estrellas</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444; margin-top: 1.5rem;">
+            <h3 style="color: #991b1b;">⚠️ Puntos de Atención</h3>
+            <ul>
+              <li>• <strong>0 toques de tarjeta</strong> - No se puede medir si las tarjetas generaron reseñas; verificar que se estén entregando</li>
+              <li>• <strong>Volumen de reseñas a la mitad</strong> - 8 vs 16 en agosto</li>
+              <li>• <strong>Diego sin menciones</strong> - Venía de 10 en agosto; revisar si estuvo de turno en noviembre</li>
+              <li>• <strong>Sin reportes de septiembre y octubre</strong> - No hay comparativa de esos meses</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Slide 7: Recomendaciones -->
+        <div class="slide" data-slide="7">
+          <h2>🎯 Recomendaciones para Diciembre 2026</h2>
+
+          <div class="info-box" style="background: #fee2e2; border-color: #ef4444;">
+            <h3 style="color: #991b1b;">🚨 Prioridad Crítica</h3>
+            <ul>
+              <li>• <strong>Reactivar la entrega de tarjetas NFC/QR</strong>
+                <ul style="padding-left: 1.5rem; margin-top: 0.5rem;">
+                  <li style="font-size: 0.95rem;">- Preguntar a los meseros si dan la tarjeta al final de la comida</li>
+                  <li style="font-size: 0.95rem;">- Probar un toque con un teléfono para confirmar que abre la página de estrellas</li>
+                  <li style="font-size: 0.95rem;">- Sin toques no se puede medir el servicio ni atribuir reseñas a las tarjetas</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #fef3c7; border-color: #f59e0b; margin-top: 1rem;">
+            <h3 style="color: #92400e;">⚡ Acciones Operativas</h3>
+            <ul>
+              <li>• <strong>Recuperar volumen de reseñas</strong> - 8 es la mitad de agosto; las tarjetas son la vía para subirlo</li>
+              <li>• <strong>Reconocer a Roy</strong> - Referencia del mes con 4 menciones</li>
+              <li>• <strong>Revisar turnos de Diego</strong> - Sin menciones tras 10 en agosto</li>
+              <li>• <strong>Decidir el campo de comentario</strong> - Si el formulario de quejas lleva o no comentario escrito</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #d1fae5; border-color: #10b981; margin-top: 1rem;">
+            <h3 style="color: #065f46;">✅ Fortalezas a Mantener</h3>
+            <ul>
+              <li>• <strong>Promedio 4.9</strong> - El mejor del servicio hasta ahora</li>
+              <li>• <strong>0 casos negativos</strong> - Ni quejas ni reseñas bajas</li>
+              <li>• <strong>Roy como referencia de servicio</strong> - Atento y cercano con el cliente</li>
+              <li>• <strong>Clientes que repiten</strong> - Dos visitas en 24 horas por lo bueno que estaba</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: #e9d5ff; border-color: #a855f7; margin-top: 1rem;">
+            <h3 style="color: #6b21a8;">📊 Objetivos para Diciembre 2026</h3>
+            <ul>
+              <li>• <strong>NFC/QR:</strong> Mínimo 5 interacciones (volver a medir)</li>
+              <li>• <strong>Reseñas públicas:</strong> Mínimo 12 reseñas</li>
+              <li>• <strong>Satisfacción NFC:</strong> Medirla de nuevo con toques reales</li>
+              <li>• <strong>Promedio Google Maps:</strong> Mantener 4.9 o más</li>
+              <li>• <strong>Casos negativos:</strong> Mantener en 0</li>
+            </ul>
+          </div>
+
+          <div class="info-box" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-color: #f59e0b; margin-top: 1.5rem;">
+            <h3 style="color: #92400e;">🎯 Mensaje Final</h3>
+            <p style="font-size: 1.1rem; color: #374151; font-weight: 600; line-height: 1.8;">
+              Noviembre fue un mes de <strong style="color: #059669;">reputación impecable</strong>: promedio de 4.9, cero casos negativos y <strong style="color: #6366f1;">Roy como referencia del servicio</strong>. Pero el volumen bajó a la mitad (8 reseñas) y <strong style="color: #dc2626;">no hubo ningún toque de tarjeta</strong>, así que el servicio no se pudo medir. Prioridad para diciembre: <strong style="color: #991b1b;">reactivar la entrega de tarjetas</strong> para volver a medir y subir el volumen de reseñas.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="navigation">
+        <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+        <div class="slide-counter">
+          <div style="font-size: 0.85rem; opacity: 0.7;">Diapositiva</div>
+          <div style="font-size: 1.4rem; font-weight: 700;"><span id="currentSlide">1</span> / 7</div>
+        </div>
+        <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+      </div>
+
+      <div class="dots" id="dotsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+      slides.forEach(s => s.classList.remove('active'));
+      slides[index].classList.add('active');
+      document.getElementById('currentSlide').textContent = index + 1;
+      document.getElementById('prevBtn').disabled = index === 0;
+      document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+      updateDots(index);
+    }
+
+    function changeSlide(direction) {
+      currentSlideIndex += direction;
+      if (currentSlideIndex < 0) currentSlideIndex = 0;
+      if (currentSlideIndex >= totalSlides) currentSlideIndex = totalSlides - 1;
+      showSlide(currentSlideIndex);
+    }
+
+    function createDots() {
+      const container = document.getElementById('dotsContainer');
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (i === 0) dot.classList.add('active');
+        dot.onclick = () => { currentSlideIndex = i; showSlide(i); };
+        container.appendChild(dot);
+      }
+    }
+
+    function updateDots(index) {
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    }
+
+    function initCharts() {
+      new Chart(document.getElementById('googleChart'), {
+        type: 'bar',
+        data: {
+          labels: ['5 ⭐', '4 ⭐'],
+          datasets: [{
+            label: 'Reseñas',
+            data: [7, 1],
+            backgroundColor: ['#10b981', '#f59e0b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 8,
+              ticks: { stepSize: 2 }
+            }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    createDots();
+    initCharts();
+  </script>
+</body>
+</html>
